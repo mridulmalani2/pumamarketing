@@ -1,54 +1,83 @@
-# Puma France — Scene 4: Budget & Investment Ask (Remotion)
+# Puma France — Video Pitch (Remotion)
 
-The 20-second "Budget & Investment Ask" segment (2:05–2:25) of the Puma France
-video pitch, built with [Remotion](https://www.remotion.dev/) so the numbers and
-typography are animated in code and re-render instantly when figures or voiceover
-timing change.
+The full **2:39 investment-pitch film** for the Puma France marketing project,
+built entirely in code with [Remotion](https://www.remotion.dev/). Every scene
+from the plan is animated: kinetic typography, count-up data viz, a proportional
+budget breakdown, art-directed media frames, and a tagline close — all in Puma's
+"Go Wild" language (near-black canvas, Puma red, heavy Archivo Black type).
 
-Format: **1920×1080, 30 fps, H.264 MP4, 600 frames = 20 s** — matches the brief.
+Format: **1920×1080, 30 fps, H.264 MP4**.
 
 ## Quick start
 
 ```bash
 npm install
-npm run dev        # opens Remotion Studio to preview/scrub
-npm run render     # exports out/scene4-budget.mp4
-npm run still      # exports a single PNG frame (fast sanity check)
+npm run dev      # Remotion Studio — preview & scrub every scene
+npm run render   # exports the full film → out/puma-pitch.mp4
+npm run still -- --frame=300   # single frame sanity check
 ```
 
-## What's on screen (from Puma_VideoPitch_Plan.pdf)
+Render one scene at a time (faster while iterating):
 
-| Voiceover beat | On screen | Frame start (30fps) |
-|---|---|---|
-| "€8M over 18 months, three areas" | `€8M TOTAL ASK` count-up + bar | 0 |
-| "3.5M capsule drop" | Drop & Collection row + red bar segment | 120 (4s) |
-| "2.5M Run Club" | Run Club row + white bar segment | 240 (8s) |
-| "2M Take-Back" | Take-Back row + grey bar segment | 330 (11s) |
-| "Break-even 24 months" | `24 MONTHS · Break-even` | 420 (14s) |
-| "+20M brand value Y3" | `+€20M · Brand value · Year 3` | 470 (15.7s) |
+```bash
+npm run render:scene -- Scene3Benefits out/scene3.mp4
+# compositions: Scene1Problem Scene2Initiative Scene3Benefits Scene4Budget Scene5Closing
+```
 
-## Editing
+## Scenes (from Puma_VideoPitch_Plan.pdf)
 
-- **Numbers / labels:** `src/theme.ts` (`BUDGET` array is the single source of truth — the bar, rows, and total all derive from it).
-- **Timing to your voiceover:** `src/Scene4Budget.tsx` → `ROW_STARTS`, `BREAKEVEN`, `BRANDVALUE` (frame numbers @ 30 fps; seconds × 30).
-- **Brand colors / fonts:** `src/theme.ts` (`COLORS`) and `src/fonts.ts`.
+| # | Scene | Length | What's on screen |
+|---|---|---|---|
+| 1 | The Problem | ~25s | `#3 worldwide`, Gen Z gap, competitor battlefield |
+| 2 | The Initiative | ~45s | 3 levers: Paris Drop / Run Club / Take-Back |
+| 3 | The Benefits | ~55s | Business · Consumer · Planet data viz (+€12M, DTC 27→50%, 250k members, etc.) |
+| 4 | Budget Ask | 20s | €8M split + break-even + brand value |
+| 5 | Closing | ~16s | Montage → PUMA wordmark → tagline |
+
+## Adding real Puma imagery (the drop-in pipeline)
+
+The film ships with **art-directed placeholders** for every shot the plan calls
+for. To use a real asset (from `puma.com/press`, YouTube @PUMA, or Unsplash):
+
+1. Save the file in `public/media/` (e.g. `public/media/drop.jpg`).
+2. In `src/media.ts`, set that slot's `src` to the filename:
+   ```ts
+   drop: { id: "drop", label: "...", source: "...", src: "drop.jpg", tone: "red" },
+   ```
+   The `<ImageSlot>` automatically swaps to the photo with a Ken Burns move.
+
+`src/media.ts` lists all 12 slots with their description + suggested source.
 
 ## Adding YOUR voiceover (required by the brief)
 
-The brief penalizes fully-AI videos — your own recorded voice must be in the final
-deliverable. To add it to this scene:
+The brief penalizes fully-AI videos — your own recorded voice must be present.
 
-1. Record the Scene 4 lines and save as `public/voiceover.mp3`
-   (optionally `public/music.mp3` for a low background bed).
-2. In `src/Scene4Budget.tsx`, add `Audio, staticFile` to the `remotion` import and
-   uncomment the `<Audio>` lines near the bottom.
-3. Scrub in `npm run dev` and nudge `ROW_STARTS` / `BREAKEVEN` / `BRANDVALUE` so each
-   number lands exactly as you say it.
+1. Record to `docs/voiceover-script.md` (full script + timecodes provided).
+2. Save as `public/voiceover.mp3` (and optionally `public/music.mp3`).
+3. In `src/PumaPitch.tsx`, add `Audio, staticFile` to the import and uncomment the
+   two `<Audio>` lines.
+4. Scrub in `npm run dev` and tune the per-beat frame numbers in each scene file
+   so each number/word lands on the voiceover.
+
+## Project structure
+
+```
+src/
+  theme.ts            colors, scene timings, budget data
+  media.ts            image-slot manifest (the content list)
+  fonts.ts            self-hosted Archivo / Archivo Black (offline-safe)
+  Root.tsx            registers PumaPitch + each scene
+  PumaPitch.tsx       master timeline (TransitionSeries crossfades)
+  scenes/             Scene1Problem … Scene5Closing
+  components/         Background, Type, Charts, ImageSlot, Budget*, Layout, Beat
+public/
+  fonts/              self-hosted woff2
+  media/              ← drop Puma photos/footage here
+```
 
 ## Notes
 
-- Fonts (Archivo + Archivo Black) are **self-hosted** in `public/fonts/` so renders
-  need no network. Replace with Puma's licensed brand font for final delivery if you
-  have it.
-- This is one scene. Render the other scenes as their own compositions (or `<Sequence>`s)
-  and concatenate, or drop `scene4-budget.mp4` onto your main timeline in your editor.
+- Fonts are **self-hosted** so rendering needs no network.
+- Film grain is a single cached SVG tile (keeps renders ~10 min, not 25+).
+- For final delivery, replace the type wordmark with Puma's licensed logo if you
+  have rights, and swap placeholders for real press assets.

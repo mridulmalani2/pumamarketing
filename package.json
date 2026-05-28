@@ -1,16 +1,20 @@
 {
-  "name": "puma-scene4-budget",
+  "name": "puma-video-pitch",
   "version": "1.0.0",
-  "description": "Puma France video pitch — Scene 4: Budget & Investment Ask (20s) built with Remotion",
+  "description": "Puma France video pitch — full 2:39 film built with Remotion",
   "scripts": {
     "dev": "remotion studio",
-    "render": "remotion render Scene4Budget out/scene4-budget.mp4",
-    "still": "remotion still Scene4Budget out/scene4-frame.png --frame=480",
+    "render": "remotion render PumaPitch out/puma-pitch.mp4",
+    "render:scene": "remotion render",
+    "still": "remotion still PumaPitch out/frame.png --frame=300",
     "upgrade": "remotion upgrade"
   },
   "dependencies": {
     "@remotion/cli": "4.0.290",
     "@remotion/google-fonts": "4.0.290",
+    "@remotion/noise": "^4.0.290",
+    "@remotion/shapes": "^4.0.290",
+    "@remotion/transitions": "^4.0.290",
     "react": "19.0.0",
     "react-dom": "19.0.0",
     "remotion": "4.0.290"

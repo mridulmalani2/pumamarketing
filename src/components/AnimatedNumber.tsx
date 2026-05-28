@@ -19,10 +19,15 @@ export const AnimatedNumber: React.FC<{
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
+  // Group thousands with a thin space (e.g. 250 000) for clean European-style figures.
+  const formatted = progress.toLocaleString("fr-FR", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
   return (
-    <span style={style}>
+    <span style={{ fontVariantNumeric: "tabular-nums", ...style }}>
       {prefix}
-      {progress.toFixed(decimals)}
+      {formatted}
       {suffix}
     </span>
   );
